@@ -40,8 +40,20 @@ export default function Settings() {
       loadPreview();
     } catch (err) {
       setMessage({ tone: 'bad', text: err.message });
+      api('/api/settings').then(setSettings).catch(() => {});   // undo optimistic changes
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function deleteAccount() {
+    if (!window.confirm('Delete your Bandook account? This removes your settings, rename history, unpublished packs and Bandook\'s access to Strava. Titles already given stay on Strava. This can\'t be undone.')) return;
+    try {
+      await api('/api/me', { method: 'DELETE' });
+      logout();
+      navigate('/');
+    } catch (err) {
+      setMessage({ tone: 'bad', text: err.message });
     }
   }
 
@@ -81,16 +93,43 @@ export default function Settings() {
                 className="w-full accent-[var(--accent-strong)]"
               />
             </Field>
-            <Field label="Description text" hint="Added under the quote's source in the activity description. Write {link} to insert Bandook's web address. Leave empty to use each pack's own text. Anything you write in a description yourself is kept.">
-              <textarea
-                rows={3}
-                maxLength={500}
-                value={description}
-                onChange={e => setDescription(e.target.value)}
-                placeholder="e.g. Named by Bandook. Sub-2 loading…"
-                className={inputClass}
-              />
-            </Field>
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium">What Bandook adds to the description</legend>
+              <div className="space-y-2">
+                {[
+                  ['full', 'Quote credit and a line of text', 'e.g. "— Sholay (1975)" and the pack\'s note, or your own text below'],
+                  ['credit', 'Quote credit only', 'Just "— Sholay (1975)"'],
+                  ['none', 'Nothing', 'Only the title changes; the description is left alone'],
+                ].map(([value, label, hint]) => (
+                  <label key={value} className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="radio" name="description_mode" value={value}
+                      checked={settings.description_mode === value}
+                      onChange={() => {
+                        // Show the choice straight away ("optimistic" update);
+                        // save() puts back the server's value if saving fails.
+                        setSettings(prev => ({ ...prev, description_mode: value }));
+                        save({ description_mode: value });
+                      }}
+                      className="mt-1 accent-[var(--accent-fill)]"
+                    />
+                    <span><span className="block text-[15px]">{label}</span><span className="block text-sm text-muted">{hint}</span></span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {settings.description_mode === 'full' && (
+              <Field label="Your own text (optional)" hint="Replaces the pack's note. Write {link} to insert Bandook's web address. Leave empty to use each pack's own text. Anything you write in a description yourself is always kept.">
+                <textarea
+                  rows={3}
+                  maxLength={500}
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  placeholder="e.g. Named by Bandook. Sub-2 loading…"
+                  className={inputClass}
+                />
+              </Field>
+            )}
             <Button variant="primary" disabled={!dirty} busy={saving} onClick={() => save({ custom_description: description, max_title_length: maxLength })}>
               Save changes
             </Button>
@@ -102,7 +141,9 @@ export default function Settings() {
               {!preview ? <Loading /> : preview.error ? <p className="text-bad">{preview.error}</p> : (
                 <>
                   <p className="font-display text-xl font-semibold leading-snug tracking-tight">{preview.name}</p>
-                  <p className="mt-3 whitespace-pre-line text-sm text-muted">{preview.description}</p>
+                  {preview.description
+                    ? <p className="mt-3 whitespace-pre-line text-sm text-muted">{preview.description}</p>
+                    : <p className="mt-3 text-sm text-muted">Description left unchanged.</p>}
                   <p className="mt-3 text-xs text-muted">From {preview.pack}</p>
                 </>
               )}
@@ -116,9 +157,12 @@ export default function Settings() {
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={() => { logout(); navigate('/'); }}>Log out</Button>
           <Button variant="danger" onClick={disconnect}>Disconnect Strava</Button>
+          <Button variant="danger" onClick={deleteAccount}>Delete my account</Button>
         </div>
         <p className="mt-3 max-w-xl text-sm text-muted">
-          Disconnecting removes Bandook's access to your Strava account and deletes the access keys Bandook stored.
+          Disconnecting removes Bandook's access to Strava but keeps your settings for when you come back.
+          Deleting your account also erases your settings, rename history and unpublished packs.
+          Packs you published stay in the pack list without your name.
         </p>
       </Section>
     </>

@@ -69,9 +69,10 @@ export default function About() {
         <section className="mt-12 border-t border-line pt-8">
           <h2 className="font-display text-xl font-semibold tracking-tight">What Bandook does with your data</h2>
           <ul className="mt-4 max-w-[62ch] list-disc space-y-2 pl-5 text-muted">
-            <li>It reads your recent activities only to find default titles, and changes only the title and the end of the description.</li>
+            <li>It can see only activities visible to everyone or your followers. "Only You" activities and the hidden parts of routes inside your privacy zones are never shared with Bandook.</li>
+            <li>It reads recent activities only to find default titles, and changes only the title and, if you choose, the end of the description.</li>
             <li>It stores your name, Strava photo, encrypted access keys, and a history of the titles it changed. Nothing else about your activities is kept, and nothing is shared or shown to anyone else.</li>
-            <li>Disconnect any time in Settings, or remove Bandook in your Strava settings. Both delete Bandook's access.</li>
+            <li>Delete your account in Settings, or remove Bandook in your Strava settings, and everything Bandook stored about you is erased.</li>
           </ul>
         </section>
       </article>
