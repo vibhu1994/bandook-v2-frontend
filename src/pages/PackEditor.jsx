@@ -159,7 +159,7 @@ export default function PackEditor({ mode }) {
           <Field label="Short description" hint="Shown in the pack list.">
             <textarea rows={2} className={inputClass} disabled={!editable} value={details.description} onChange={e => setDetails({ ...details, description: e.target.value })} maxLength={300} />
           </Field>
-          <Field label="Activity description" hint="Added to each renamed activity's description, under the quote's source.">
+          <Field label="Activity description" hint="Added to each renamed activity's description, under the quote's source. Write {link} to insert Bandook's web address.">
             <textarea rows={2} className={inputClass} disabled={!editable} value={details.activity_description} onChange={e => setDetails({ ...details, activity_description: e.target.value })} maxLength={500} />
           </Field>
           {editable && <div><Button type="submit" busy={busy === 'details'}>Save details</Button></div>}

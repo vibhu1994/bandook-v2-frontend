@@ -81,7 +81,7 @@ export default function Settings() {
                 className="w-full accent-[var(--accent-strong)]"
               />
             </Field>
-            <Field label="Description text" hint="Added under the quote's source in the activity description. Leave empty to use each pack's own text. Anything you write in a description yourself is kept.">
+            <Field label="Description text" hint="Added under the quote's source in the activity description. Write {link} to insert Bandook's web address. Leave empty to use each pack's own text. Anything you write in a description yourself is kept.">
               <textarea
                 rows={3}
                 maxLength={500}
