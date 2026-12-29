@@ -7,6 +7,16 @@ import { api } from '../api';
 import { useAuth } from '../auth';
 import { Button, Field, inputClass, Loading, Notice, PageHeader, Section, Toggle } from '../components/ui';
 
+// Activity groups (they match src/sports.js in the backend).
+const ACTIVITY_GROUPS = [
+  ['run', 'Runs'],
+  ['ride', 'Rides'],
+  ['walk', 'Walks & hikes'],
+  ['swim', 'Swims'],
+  ['workout', 'Workouts & gym'],
+  ['other', 'Everything else'],
+];
+
 export default function Settings() {
   const { logout, refresh } = useAuth();
   const navigate = useNavigate();
@@ -80,6 +90,40 @@ export default function Settings() {
           </p>
           <Toggle label="Auto-rename" checked={settings.auto_rename} disabled={saving} onChange={v => save({ auto_rename: v })} />
         </div>
+
+        <fieldset className={`mt-6 ${settings.auto_rename ? '' : 'opacity-50'}`} disabled={!settings.auto_rename}>
+          <legend className="mb-1 text-sm font-medium">Which activities</legend>
+          <p className="mb-3 text-sm text-muted">Also used by "Rename all default titles". You can still rename any single activity yourself.</p>
+          <div className="flex flex-wrap gap-2">
+            {ACTIVITY_GROUPS.map(([value, label]) => {
+              const on = settings.auto_rename_categories.includes(value);
+              return (
+                <label
+                  key={value}
+                  className={`flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-[15px] ${on ? 'border-accent/60 bg-accent/5' : 'border-line'}`}
+                >
+                  <input
+                    type="checkbox"
+                    className="accent-[var(--accent-fill)]"
+                    checked={on}
+                    onChange={() => {
+                      const next = on
+                        ? settings.auto_rename_categories.filter(c => c !== value)
+                        : [...settings.auto_rename_categories, value];
+                      if (next.length === 0) {
+                        setMessage({ tone: 'bad', text: 'Keep at least one activity type. To stop automatic renames completely, switch auto-rename off.' });
+                        return;
+                      }
+                      setSettings(prev => ({ ...prev, auto_rename_categories: next }));   // show it straight away
+                      save({ auto_rename_categories: next });
+                    }}
+                  />
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
       </Section>
 
       <Section title="Titles and descriptions">
